@@ -18,7 +18,20 @@ def add_transaction(amount: float, t_type: str, category_name: str, description:
     if t_type.strip().lower() == "expense":
         return check_overspend_warning(category_name, date)
     return None
-
+def delete_transaction(transaction_id: int) -> bool:
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM transactions WHERE id = ?", (transaction_id,))
+        deleted = cursor.rowcount > 0
+        conn.commit()
+        return deleted
+def delete_transaction(transaction_id: int) -> bool:
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM transactions WHERE id = ?", (transaction_id,))
+        deleted = cursor.rowcount > 0
+        conn.commit()
+        return deleted
 
 def list_transactions(
     t_type: str = None,
