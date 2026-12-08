@@ -25,13 +25,6 @@ def delete_transaction(transaction_id: int) -> bool:
         deleted = cursor.rowcount > 0
         conn.commit()
         return deleted
-def delete_transaction(transaction_id: int) -> bool:
-    with get_connection() as conn:
-        cursor = conn.cursor()
-        cursor.execute("DELETE FROM transactions WHERE id = ?", (transaction_id,))
-        deleted = cursor.rowcount > 0
-        conn.commit()
-        return deleted
 
 def list_transactions(
     t_type: str = None,
@@ -108,7 +101,6 @@ def get_financial_summary():
     return totals
 
 
-# --- STRETCH FEATURE OPERATIONS ---
 
 def set_category_budget(category_name: str, monthly_limit: float) -> str:
     if monthly_limit <= 0:
@@ -174,3 +166,16 @@ def build_category_ascii_chart(month: str = None, max_width: int = 30) -> str:
         lines.append(f"{name.ljust(pad)} | {bar.ljust(max_width)} ${total:,.2f}")
 
     return "\n".join(lines)
+
+
+
+
+
+
+
+
+
+
+
+
+
