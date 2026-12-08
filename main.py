@@ -179,7 +179,7 @@ class FinanceWebHandler(BaseHTTPRequestHandler):
 
         rows_html = ""
         if transactions:
-            for _, date, tx_type, cat, amount, desc in transactions:
+            for tx_id, date, tx_type, cat, amount, desc in transactions:
                 rows_html += f"""
                 <tr>
                     <td>{date}</td>
@@ -187,9 +187,17 @@ class FinanceWebHandler(BaseHTTPRequestHandler):
                     <td>{cat}</td>
                     <td>{desc}</td>
                     <td style="text-align: right; font-weight: 600;">${amount:,.2f}</td>
+                    <td style="text-align: center;">
+                        <form method="POST" action="/delete" style="margin: 0;" onsubmit="return confirm('Delete this transaction?');">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="id" value="{tx_id}">
+                            <button type="submit" style="background: #ef4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">Delete</button>
+                        </form>
+                    </td>
                 </tr>"""
         else:
-            rows_html = '<tr><td colspan="5" style="text-align: center; color: var(--muted);">No transactions found.</td></tr>'
+            rows_html = '<tr><td colspan="6" style="text-align: center; color: var(--muted);">No transactions found.</td></tr>'
+
 
         with open(HTML_FILE, "r", encoding="utf-8") as f:
             html = f.read()
@@ -243,10 +251,23 @@ class FinanceWebHandler(BaseHTTPRequestHandler):
                 msg = f"Invalid budget input: {e}"
                 alert_type = "error"
 
+        elif self.path == "/delete":
+            try:
+                tx_id = int(data["id"])
+                if f_operations.delete_transaction(tx_id):
+                    msg = f"Transaction #{tx_id} deleted."
+                else:
+                    msg = "Transaction not found."
+                    alert_type = "error"
+            except (KeyError, ValueError):
+                msg = "Invalid transaction ID."
+                alert_type = "error"
+
         query = urllib.parse.urlencode({"msg": msg, "alert_type": alert_type})
         self.send_response(303)
         self.send_header("Location", f"/?{query}")
         self.end_headers()
+
 
 
 def run_web(port=8000):
